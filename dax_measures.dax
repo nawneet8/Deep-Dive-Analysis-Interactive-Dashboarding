@@ -1,0 +1,161 @@
+// ==========================================
+// POWER BI DAX MEASURES & DATA MODELING
+// Project: Sales Performance Deep-Dive & Interactive Dashboard
+// Author: Senior Data Analyst & Power BI Expert
+// ==========================================
+
+/*
+------------------------------------------
+1. CALENDAR TABLE (Best Practice Modeling)
+------------------------------------------
+Create a standard Calendar table to enable time-intelligence calculations.
+Mark this table as a Date table in Power BI, and create a relationship 
+between Calendar[Date] (1) and Sales[Order_Date] (Many).
+*/
+
+Calendar = 
+ADDCOLUMNS (
+    CALENDAR ( MIN ( Sales[Order_Date] ), MAX ( Sales[Order_Date] ) ),
+    "Year", YEAR ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month Name", FORMAT ( [Date], "MMMM" ),
+    "Month Short", FORMAT ( [Date], "MMM" ),
+    "Year Month", FORMAT ( [Date], "YYYY-MM" ),
+    "Year Month Number", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+    "Quarter", "Q" & FORMAT ( [Date], "Q" ),
+    "Day of Week", FORMAT ( [Date], "dddd" ),
+    "Day of Week Number", WEEKDAY ( [Date] )
+)
+
+
+/*
+------------------------------------------
+2. CORE KPI MEASURES
+------------------------------------------
+These form the primary metrics displayed in KPI cards and charts.
+*/
+
+// Total Sales: Sum of all transaction revenue
+Total Sales = SUM ( Sales[Total_Sales] )
+
+// Total Transactions: Counts all entries in the sales fact table
+Total Transactions = COUNTROWS ( Sales )
+
+// Unique Orders: Distinct count of order IDs. 
+// Note: We use DISTINCTCOUNT to account for cases where multiple items are under a single order.
+Total Orders = DISTINCTCOUNT ( Sales[Order_ID] )
+
+// Average Order Value (AOV): Revenue generated per order placed
+Average Order Value = DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+// Total Quantity Sold: Sum of all physical products purchased
+Total Quantity Sold = SUM ( Sales[Quantity] )
+
+// Unique Customers: Count of unique customers who placed orders
+Total Customers = DISTINCTCOUNT ( Sales[Customer_ID] )
+
+// Revenue per Customer: Average lifetime value/spend per customer within the dataset timeframe
+Revenue per Customer = DIVIDE ( [Total Sales], [Total Customers], 0 )
+
+
+/*
+------------------------------------------
+3. PERFORMANCE & RATIO MEASURES
+------------------------------------------
+Measures to evaluate category splits, customer shares, and growth.
+*/
+
+// Category Contribution %: The percentage of sales contributed by the selected product category
+Category Contribution % = 
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED ( Sales[Category] ) ),
+    0
+)
+
+// Customer Contribution %: The percentage of sales contributed by a specific customer relative to the selected group
+Customer Contribution % = 
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED ( Sales[Customer_ID] ) ),
+    0
+)
+
+// Sales Month-over-Month (MoM) Growth %: Calculates the percentage change in sales vs the previous month
+Sales MoM Growth % = 
+VAR CurrentMonthSales = [Total Sales]
+VAR PreviousMonthSales = 
+    CALCULATE (
+        [Total Sales],
+        DATEADD ( 'Calendar'[Date], -1, MONTH )
+    )
+RETURN 
+    DIVIDE (
+        CurrentMonthSales - PreviousMonthSales,
+        PreviousMonthSales,
+        0
+    )
+
+// Sales Year-over-Year (YoY) Growth %: Calculates the percentage change in sales vs the same period last year
+Sales YoY Growth % = 
+VAR CurrentSales = [Total Sales]
+VAR PriorSales = 
+    CALCULATE (
+        [Total Sales],
+        SAMEPERIODLASTYEAR ( 'Calendar'[Date] )
+    )
+RETURN 
+    DIVIDE (
+        CurrentSales - PriorSales,
+        PriorSales,
+        0
+    )
+
+
+/*
+------------------------------------------
+4. ADVANCED RETENTION & REPEAT BUYER MEASURES
+------------------------------------------
+Used for the Customer Analytics and Cohort/Retention dashboards.
+*/
+
+// Repeat Customers Count: Number of customers who bought more than once
+Repeat Customers Count = 
+COUNTROWS (
+    FILTER (
+        ADDCOLUMNS (
+            VALUES ( Sales[Customer_ID] ),
+            "@OrderCount", [Total Orders]
+        ),
+        [@OrderCount] >= 2
+    )
+)
+
+// Repeat Customer Rate %: Percentage of active customer base that are repeat buyers
+Repeat Customer Rate % = 
+DIVIDE (
+    [Repeat Customers Count],
+    [Total Customers],
+    0
+)
+
+// Cohort Retention Rate %: Tracks how many customers from a cohort made a purchase in Month X
+// (Used in dynamic cohort matrices in Power BI)
+Cohort Retention Rate % = 
+VAR CohortStartMonth = MIN ( 'Calendar'[Year Month Number] )
+VAR ActiveMonth = MAX ( 'Calendar'[Year Month Number] )
+VAR CohortNewCustomers = 
+    CALCULATE (
+        DISTINCTCOUNT ( Sales[Customer_ID] ),
+        FILTER (
+            ALL ( 'Calendar' ),
+            'Calendar'[Year Month Number] = CohortStartMonth
+        )
+    )
+VAR ReturningCustomers = 
+    CALCULATE (
+        DISTINCTCOUNT ( Sales[Customer_ID] ),
+        'Calendar'[Year Month Number] = ActiveMonth
+    )
+RETURN
+    DIVIDE ( ReturningCustomers, CohortNewCustomers, 0 )

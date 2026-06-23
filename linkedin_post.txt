@@ -1,0 +1,31 @@
+🚀 Project Showcase: Driving Retail Revenue Growth through Cohort Retention & Customer Segmentation
+
+I just completed a complete, end-to-end Deep-Dive Sales Performance & Customer Analytics project, turning 1,000 retail records into a strategic growth roadmap!
+
+Here is how I tackled the challenge using Excel, Python (Pandas/NumPy), Power BI, and DAX:
+
+📊 Project Highlights & Methodology:
+1. Data Cleansing (Python): Parsed transaction files, engineered cohort metrics, resolved null demographics, and discovered an Order ID duplicate anomaly.
+2. Modeling (DAX): Built a custom date-calendar dimension table and authored calculations for 5 core business KPIs, contribution shares, and cohort retention.
+3. Segmentation Analysis (RFM): Grouped buyers into High, Medium, and Low-Value tiers to understand revenue concentration.
+4. Dashboard Architecture: Designed a premium 4-page dark-mode dashboard focusing on Executive Summaries, Customer Retention, Product Metrics, and Machine-Learning-driven revenue insights.
+
+💡 Key Business Findings:
+🔹 Electronics Dominates: Accounts for 36.43% of total revenue ($50.78M), with Laptops and Mobiles performing almost identically as the top-performing products.
+🔹 Pareto Principle in Action: High-Value customers (top 20.1% of the active base) contribute 47.60% ($66.35M) of overall sales.
+🔹 Customer Retention Crisis: The cohort analysis revealed a major churn opportunity. Month 1 retention drops below 1.5% across all monthly cohorts. 94.5% of buyers purchase only once.
+🔹 Older Age Demographics: Adults (36-50) and Seniors (50+) represent 60.25% of total sales, outperforming younger customer groups.
+🔹 Geography: Patna ($19.29M) and Kolkata ($18.88M) are the highest revenue-generating cities.
+
+🎯 Strategic Recommendations for Leadership:
+✅ Automate post-purchase retention email sequences (Day 3, 14, 30) to capture that second transaction and reduce CAC.
+✅ Establish a VIP Loyalty Tier to protect the High-Value segment driving ~47% of revenue.
+✅ Run seasonal clearance/product bundle campaigns (combining Books & Laptops) in August/September to counter the autumn sales slump.
+✅ Reallocate marketing spend from lower-performing regions to core metropolitan areas (Patna, Kolkata, Bengaluru).
+
+This project has been documented in detail and is ready for GitHub and portfolios!
+
+🔗 GitHub Repository: [Insert GitHub Link]
+📑 Full Markdown Report & DAX measures are uploaded in the repo.
+
+#DataAnalytics #PowerBI #DataScience #Python #Pandas #DAX #BusinessIntelligence #CustomerAnalytics #CohortAnalysis #PortfolioShowcase
